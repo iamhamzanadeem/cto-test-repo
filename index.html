@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Digital Twin 3D Generator</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .controls-panel {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .viewer-container {
+            flex: 1;
+            position: relative;
+            background: #f0f0f0;
+        }
+
+        .viewer {
+            width: 100%;
+            height: 100%;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .control-group h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control {
+            margin-bottom: 10px;
+        }
+
+        .control label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .control input, .control select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .control input[type="range"] {
+            padding: 0;
+        }
+
+        .button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+
+        .button:hover {
+            background: #0056b3;
+        }
+
+        .button.secondary {
+            background: #6c757d;
+        }
+
+        .button.secondary:hover {
+            background: #545b62;
+        }
+
+        .button.success {
+            background: #28a745;
+        }
+
+        .button.success:hover {
+            background: #1e7e34;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .stats {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="controls-panel">
+            <h2 style="margin-top: 0; color: #333;">Digital Twin Generator</h2>
+            <p style="font-size: 12px; color: #666; margin-bottom: 20px;">
+                Generate highly detailed, photorealistic 3D human models with customizable features
+            </p>
+
+            <div class="control-group">
+                <h3>Physical Parameters</h3>
+                <div class="control">
+                    <label>Height (cm): <span id="height-value">180</span></label>
+                    <input type="range" id="height" min="150" max="220" value="180" step="1">
+                </div>
+                <div class="control">
+                    <label>Weight (kg): <span id="weight-value">75</span></label>
+                    <input type="range" id="weight" min="50" max="120" value="75" step="1">
+                </div>
+                <div class="control">
+                    <label>Build Type:</label>
+                    <select id="build">
+                        <option value="slim">Slim</option>
+                        <option value="athletic" selected>Athletic</option>
+                        <option value="muscular">Muscular</option>
+                        <option value="stocky">Stocky</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label>Muscle Definition: <span id="muscle-value">0.7</span></label>
+                    <input type="range" id="muscle" min="0" max="1" value="0.7" step="0.1">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Demographic Features</h3>
+                <div class="control">
+                    <label>Age: <span id="age-value">25</span></label>
+                    <input type="range" id="age" min="18" max="80" value="25" step="1">
+                </div>
+                <div class="control">
+                    <label>Ethnicity:</label>
+                    <select id="ethnicity">
+                        <option value="caucasian">Caucasian</option>
+                        <option value="african">African</option>
+                        <option value="asian" selected>Asian</option>
+                        <option value="hispanic">Hispanic</option>
+                        <option value="mixed">Mixed</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label>Skin Tone:</label>
+                    <select id="skinTone">
+                        <option value="very-light">Very Light</option>
+                        <option value="light">Light</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="tan">Tan</option>
+                        <option value="dark">Dark</option>
+                        <option value="very-dark">Very Dark</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Animation & Poses</h3>
+                <div class="control">
+                    <label>Animation Type:</label>
+                    <select id="animation">
+                        <option value="idle">Idle</option>
+                        <option value="walking" selected>Walking</option>
+                        <option value="running">Running</option>
+                        <option value="standing">Standing</option>
+                        <option value="sitting">Sitting</option>
+                        <option value="custom">Custom Pose</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label>Facial Expression:</label>
+                    <select id="expression">
+                        <option value="neutral" selected>Neutral</option>
+                        <option value="happy">Happy</option>
+                        <option value="serious">Serious</option>
+                        <option value="focused">Focused</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Environment</h3>
+                <div class="control">
+                    <label>Background:</label>
+                    <select id="background">
+                        <option value="studio">Studio (Gray)</option>
+                        <option value="room" selected>Plain Room</option>
+                        <option value="outdoor">Outdoor</option>
+                        <option value="transparent">Transparent</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label>Lighting: <span id="lighting-value">0.8</span></label>
+                    <input type="range" id="lighting" min="0.1" max="2" value="0.8" step="0.1">
+                </div>
+            </div>
+
+            <button class="button" id="generate">Generate Model</button>
+            <button class="button success" id="export-glb">Export as GLB</button>
+            <button class="button secondary" id="reset">Reset to Default</button>
+
+            <div style="margin-top: 20px; padding: 10px; background: rgba(0,123,255,0.1); border-radius: 4px; font-size: 11px; color: #666;">
+                <strong>Features:</strong>
+                <ul style="margin: 5px 0; padding-left: 15px;">
+                    <li>Photorealistic anatomy</li>
+                    <li>Realistic muscle definition</li>
+                    <li>Subtle vein details</li>
+                    <li>Full bone rigging</li>
+                    <li>Multiple animations</li>
+                    <li>GLB export support</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="viewer-container">
+            <div class="stats" id="stats">
+                Vertices: 0 | Faces: 0 | Bones: 0
+            </div>
+            <div class="loading hidden" id="loading">
+                <div class="spinner"></div>
+                <p>Generating photorealistic model...</p>
+            </div>
+            <canvas id="viewer" class="viewer"></canvas>
+        </div>
+    </div>
+
+    <!-- Three.js and dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/examples/js/exporters/GLTFExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dat.gui@0.7.9/build/dat.gui.min.js"></script>
+
+    <!-- Main application -->
+    <script src="humanModel.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

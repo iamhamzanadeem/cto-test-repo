@@ -1,0 +1,17 @@
+{
+  "name": "human-digital-twin-3d",
+  "version": "1.0.0",
+  "description": "Highly detailed 3D human digital twin model generator with photorealistic anatomy",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "dev": "python3 -m http.server 8000"
+  },
+  "keywords": ["3d", "digital-twin", "human-model", "photorealistic", "animation"],
+  "author": "Digital Twin Generator",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.158.0",
+    "dat.gui": "^0.7.9"
+  }
+}
